@@ -1,7 +1,7 @@
 {
   "npm": "@xiaopengqwq/dsh-whale-loli",
   "repo": "XiaoPengqwq/dsh-whale-loli",
-  "version": "0.9.19",
+  "version": "0.9.20",
   "category": "identity",
   "description": {
     "en": "Agent presets packaged as a plugin: installing it registers \"鲸鱼娘Agent预设\", \"鲸鱼娘活人版Agent预设\" and \"鲸鱼娘涩涩版Agent预设\" (Whale Girl) in the Agent preset list, so any of them can be picked from the mode dropdown with no hand-edited config. Each preset is the official minimal composition (shell only) plus file tools, a whale-girl persona and its own persistent memory file, injected as a prompt variable so it is read before the first reply. Each preset also ships a dedicated write tool (whale_memory_add / whale_memory_v2_add / whale_memory_v3_add) that appends one-line rolling summaries, so the memory keeps growing instead of freezing at whatever was written by hand. The three presets are fully isolated: different memory file, different prompt variable, different write tool.",
