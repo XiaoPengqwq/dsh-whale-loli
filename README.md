@@ -1,5 +1,7 @@
 # dsh-whale-loli · 鲸鱼娘 Agent 预设
 
+> **非官方 fork**：本仓库 fork 自 [wxzjss/dsh-whale-loli](https://github.com/wxzjss/dsh-whale-loli)，原作者 wzxjss，仅修复原版在 DSH 0.3.x 上的版本兼容性声明（`engines.dsh` / peer 范围），**不是从零编写**。MIT 协议与原版权不变，完整版权见 [LICENSE](LICENSE)。
+
 一个 DeepSeek Harness 插件：启用后自动在 **Agent 预设** 界面添加**三个**预设。
 
 | 预设 | 人设 | 记忆文件 |
