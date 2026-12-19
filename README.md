@@ -195,9 +195,9 @@ C:\Users\<你>\.dsh\archive\<预设名>\YYYY-MM-DD.md   ← 归档
 从 DSH 插件市场安装，或：
 
 ```bash
-dsh plugin install dsh-whale-loli
+dsh plugin install @xiaopengqwq/dsh-whale-loli
 # 或直接装 npm 包
-npm install dsh-whale-loli
+npm install @xiaopengqwq/dsh-whale-loli
 ```
 
 启用后重启 / 重载宿主，在 **Agent 预设** 列表里就能看到三个预设。
@@ -298,8 +298,18 @@ node verify-package-files.mjs              # 包内容干净：无孤立死模�
 
 **教训**：凡是用 `base_tree` 拼树的地方，都得自己算「删了什么」；只传增改项等于放弃删除能力。
 
+## 自动发布（GitHub → npm）
+
+`.github/workflows/release.yml` 接的是 **npm Trusted Publishing (OIDC)**，不需要存 npm token：
+
+1. 改完代码，把 `package.json` 的 `version` 抬一格（例如 `0.9.20`），提交并推到 `main`；
+2. GitHub Actions 自动跑校验脚本，通过后检查 npm 上是否已有该版本，没有就自动 `npm publish`；已有则跳过；
+3. 也可以推 `v0.9.20` 这样的 tag（tag 必须与 `package.json` 版本一致），同样会触发发布。
+
+前置条件只在 npmjs.com 上配一次：包 → **Settings → Trusted Publishing**，绑定 GitHub 仓库
+`XiaoPengqwq/dsh-whale-loli` 与 workflow 名 `release.yml`（GitHub Actions，环境留空）。
+
 
 ## License
 
 MIT
-

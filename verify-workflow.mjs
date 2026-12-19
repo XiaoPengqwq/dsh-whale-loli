@@ -42,6 +42,7 @@ check('name 为 release', wf.name === 'release');
 const on = wf.on ?? wf[true];
 check('on 存在', Boolean(on), JSON.stringify(on));
 check('push.tags 匹配 v*', JSON.stringify(on?.push?.tags) === '["v*"]', JSON.stringify(on?.push?.tags));
+check('push.branches 含 main（版本变更自动发布）', JSON.stringify(on?.push?.branches) === '["main"]', JSON.stringify(on?.push?.branches));
 
 console.log('\n=== 权限 ===');
 check('permissions.contents = read', wf.permissions?.contents === 'read');
@@ -52,6 +53,7 @@ const job = wf.jobs?.publish;
 check('jobs.publish 存在', Boolean(job));
 // 注意：runs-on 必须用中括号取，写 `.runs-on` 会被当成减法
 check('runs-on = ubuntu-latest', job?.['runs-on'] === 'ubuntu-latest', String(job?.['runs-on']));
+check('job 有 concurrency 串行发布', Boolean(job?.concurrency));
 
 const steps = job?.steps ?? [];
 const runs = steps.map((s) => s.run ?? '').join('\n');
@@ -79,11 +81,14 @@ check(
   '校验 tag 与 package.json 版本一致',
   names.includes('Check tag matches package.json version') && runs.includes('GITHUB_REF_NAME'),
 );
+check('检查 npm 上是否已有该版本', names.includes('Check whether this version is already on npm') && /npm view/.test(runs));
+check('已发布版本跳过的输出标记', runs.includes('GITHUB_OUTPUT'));
 
 console.log('\n=== 发布命令 ===');
-const pub = steps.find((s) => (s.run ?? '').includes('npm publish'));
+const pub = steps.find((s) => /npm publish --access public/.test(s.run ?? ''));
 const pubCmd = pub?.run ?? '';
 check('有 npm publish --access public', /npm publish --access public/.test(pubCmd), pubCmd.trim());
+check('仅在版本未发布时 publish', pub?.if === "steps.version.outputs.publish == 'true'", String(pub?.if));
 check('没有泄漏 NODE_AUTH_TOKEN', !('env' in (pub ?? {})));
 check('未显式传 --provenance（交给 npm 判断）', !pubCmd.includes('--provenance'));
 

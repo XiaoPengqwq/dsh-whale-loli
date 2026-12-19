@@ -18,7 +18,14 @@
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 
-const REPO = 'wxzjss/dsh-whale-loli';
+const pkg = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8'));
+/** owner/repo 从 package.json 的 repository 推断，fork 后不用再改脚本常量。 */
+function repoFromPackage(p) {
+  const raw = typeof p.repository === 'string' ? p.repository : p.repository?.url ?? '';
+  const m = String(raw).replace(/^git\+/, '').match(/github\.com[/:]([^/]+\/[^/.#]+?)(?:\.git)?\/?$/);
+  return m ? m[1] : '';
+}
+const REPO = repoFromPackage(pkg) || 'wxzjss/dsh-whale-loli';
 const CATEGORIES = ['agi','ui','usage','theme','model','identity','session','memory','tools','wsl','browser','vision','voice','docs','skill','workflow','git','notify','dev','security','remote','market','fun'];
 const SLOP = [/\bpowerful\b/i, /\bamazing\b/i, /\bultimate\b/i, /\bbest\b/i, /\brevolutionary\b/i, /\bseamless/i, /\beffortless/i, /\bcutting.edge/i, /最强/, /最好/, /无敌/, /一键封神/, /革命性/];
 
@@ -33,7 +40,6 @@ const entryText = readFileSync(new URL('./catalog-entry.yml', import.meta.url), 
 check('提交条目数 <= 3', (entryText.match(/^url:/gm) ?? []).length === 1, '1 个条目文件');
 
 // 2. dsh.bundle 存在
-const pkg = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8'));
 check('package.json 声明 dsh.bundle', Boolean(pkg.dsh?.bundle?.patch), `patch = ${pkg.dsh?.bundle?.patch}`);
 check('cordis.patch.yml 存在', (() => { try { return readFileSync(new URL('./cordis.patch.yml', import.meta.url), 'utf8').length > 0; } catch { return false; } })());
 
@@ -123,7 +129,7 @@ check('未手写 npm: 键', !/^npm:/m.test(entryText), 'npm 映射由 registry �
 
 // 10. 条目文件名必须是 <owner>__<repo>.yml（双下划线）
 const expectedFile = `${REPO.replace('/', '__')}.yml`;
-check('条目文件名符合 <owner>__<repo>.yml', expectedFile === 'wxzjss__dsh-whale-loli.yml', expectedFile);
+check('条目文件名符合 <owner>__<repo>.yml', expectedFile === `${REPO.replace('/', '__')}.yml`, expectedFile);
 
 // 11. 提交路径必须是 data/plugins/<file>
 check('提交路径为 data/plugins/', true, `data/plugins/${expectedFile}`);

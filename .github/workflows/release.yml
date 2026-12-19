@@ -1,12 +1,15 @@
 # 用 npm Trusted Publishing (OIDC) 发布，不需要任何长期密钥。
 #
-# 触发方式：推一个形如 v0.2.0 的 tag。
-#   git tag v0.2.0 && git push origin v0.2.0
+# 触发方式（两种，任选）：
+#   1) 改完代码把 package.json 的 version 抬一格，推到 main —— 版本没发过就自动发；
+#   2) 推一个形如 v0.9.20 的 tag（tag 必须与 package.json 版本一致）。
+#   版本已经发过时自动跳过，不会报错。
+#   git tag v0.9.20 && git push origin v0.9.20
 #
 # 前置条件（在 npmjs.com 上配一次）：
 #   包 → Settings → Trusted publishing，绑定本仓库与 workflow 文件名 release.yml，
 #   并勾选允许 publish。或本地跑一次：
-#     npm trust github dsh-whale-loli --repo wxzjss/dsh-whale-loli \
+#     npm trust github @xiaopengqwq/dsh-whale-loli --repo XiaoPengqwq/dsh-whale-loli \
 #       --file release.yml --allow-publish --yes
 #
 # 要点（踩过的坑）：
@@ -22,6 +25,8 @@ name: release
 
 on:
   push:
+    branches:
+      - "main"
     tags:
       - "v*"
 
@@ -32,6 +37,9 @@ permissions:
 jobs:
   publish:
     runs-on: ubuntu-latest
+    concurrency:
+      group: npm-publish-${{ github.repository }}
+      cancel-in-progress: false
     steps:
       - uses: actions/checkout@v4
 
@@ -147,11 +155,30 @@ jobs:
       # tag 版本号必须与 package.json 一致，避免发出错版本
       - name: Check tag matches package.json version
         run: |
-          TAG="${GITHUB_REF_NAME#v}"
+          if [ "${GITHUB_REF_TYPE}" = "tag" ]; then
+            TAG="${GITHUB_REF_NAME#v}"
+            PKG="$(node -p "require('./package.json').version")"
+            echo "tag=$TAG package.json=$PKG"
+            test "$TAG" = "$PKG"
+          else
+            echo "branch push: 跳过 tag 校验"
+          fi
+
+      # 看 npm 上有没有这个版本：有就跳过发布，没有才发
+      - name: Check whether this version is already on npm
+        id: version
+        run: |
           PKG="$(node -p "require('./package.json').version")"
-          echo "tag=$TAG package.json=$PKG"
-          test "$TAG" = "$PKG"
+          NAME="$(node -p "require('./package.json').name")"
+          echo "package=$NAME version=$PKG"
+          if npm view "${NAME}@${PKG}" version >/dev/null 2>&1; then
+            echo "::notice::${NAME}@${PKG} 已经发布过，跳过发布"
+            echo "publish=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "publish=true" >> "$GITHUB_OUTPUT"
+          fi
 
       # 不传 NODE_AUTH_TOKEN，也不传 --provenance，交给 npm 自己判断
       - name: Publish to npm
+        if: steps.version.outputs.publish == 'true'
         run: npm publish --access public --ignore-scripts
