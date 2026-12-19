@@ -42,12 +42,31 @@ const pkg = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 
 
 /** 从 npm registry 实际观测到的版本档（2026-10-16 抓取）。 */
 const OBSERVED = {
-  '@deepseek-ai/cordis': ['4.0.1-rc.1', '4.0.1-rc.4', '4.0.1', '4.0.2', '4.0.3', '4.0.4', '4.0.5', '4.0.5-alpha.1', '4.0.5-alpha.2'],
-  '@deepseek-ai/dsh-agent-preset': ['0.1.7-alpha.1', '0.1.7-rc.2', '0.2.0-rc.1', '0.2.0-rc.2', '0.2.1-alpha.1', '0.2.1-alpha.5'],
-  '@deepseek-ai/dsh-agent-preset-registry': ['0.1.7-alpha.1', '0.1.7-rc.2', '0.2.0-rc.1', '0.2.0-rc.2', '0.2.1-alpha.5'],
+  '@deepseek-ai/cordis': ['4.0.1-rc.1', '4.0.1-rc.4', '4.0.1', '4.0.2', '4.0.3', '4.0.4', '4.0.5', '4.0.5-alpha.1', '4.0.5-alpha.2', '4.0.6-alpha.2'],
+  '@deepseek-ai/dsh-agent-preset': ['0.1.7-alpha.1', '0.1.7-rc.2', '0.2.0-rc.1', '0.2.0-rc.2', '0.2.1-alpha.1', '0.2.1-alpha.5', '0.2.2-rc.1', '0.3.0-rc.4'],
+  '@deepseek-ai/dsh-agent-preset-registry': ['0.1.7-alpha.1', '0.1.7-rc.2', '0.2.0-rc.1', '0.2.0-rc.2', '0.2.1-alpha.5', '0.3.0-rc.4'],
 };
 
 let bad = 0;
+
+/** DSH 宿主版本档（engines.dsh 一旦声明就是唯一的兼容性依据）。 */
+const HARNESS = ['0.1.7-rc.2', '0.2.1-alpha.5', '0.3.0-rc.4'];
+if (pkg.engines?.dsh) {
+  console.log(`\nengines.dsh`);
+  console.log(`  range: ${pkg.engines.dsh}`);
+  if (semver.validRange(pkg.engines.dsh) === null) {
+    console.log('  ❌ 范围本身不是合法 semver range');
+    bad++;
+  } else {
+    for (const v of HARNESS) {
+      const ok = semver.satisfies(v, pkg.engines.dsh, { includePrerelease: true });
+      console.log(`    ${ok ? '✓' : '✗'} dsh ${v}`);
+      if (!ok) bad++;
+    }
+  }
+} else {
+  console.log('\nengines.dsh: 缺失（宿主会退回去检查全部 @deepseek-ai/dsh* peer）');
+}
 
 for (const [name, range] of Object.entries(pkg.peerDependencies)) {
   console.log(`\n${name}`);
