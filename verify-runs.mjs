@@ -24,25 +24,25 @@ console.log('\n=== 2. patch 里每个插件行都能被解析到真实模块 ===
 // 提取所有 name: '...' 并区分内置包与本地包
 const names = [...patch.matchAll(/^\s+name: '([^']+)'$/gm)].map((m) => m[1]);
 const unique = [...new Set(names)];
-const local = unique.filter((n) => n.startsWith('dsh-whale-loli'));
+const local = unique.filter((n) => n === '@xiaopengqwq/dsh-whale-loli');
 const builtin = unique.filter((n) => n.startsWith('@deepseek-ai/') || n.startsWith('cordis:'));
 console.log('   本地入口:', local.join(', '));
 console.log('   内置包  :', builtin.length, '个');
-// 本地入口只有一个 specifier：裸包名 `dsh-whale-loli`，指向 src/index.js。
+// 本地入口只有一个 specifier：当前包名 `@xiaopengqwq/dsh-whale-loli`，指向 src/index.js。
 // 预设行和记忆行挂的是同一个入口，靠 config.row 识别角色（见
 // verify-row-dispatch.mjs）。0.9.16 起好感度整套删除，不再有 daemon 行。
 const LOCAL_ENTRIES = {
-  'dsh-whale-loli': './src/index.js',
+  '@xiaopengqwq/dsh-whale-loli': './src/index.js',
 };
 const unexpected = local.filter((spec) => LOCAL_ENTRIES[spec] === undefined);
 check(
-  '本地入口只有裸包名 dsh-whale-loli（不得出现子路径 specifier）',
+  '本地入口只有包名 @xiaopengqwq/dsh-whale-loli（不得出现子路径 specifier）',
   local.length === Object.keys(LOCAL_ENTRIES).length && unexpected.length === 0,
   `实际 [${local.join(',')}]`,
 );
 check(
   '没有任何行用子路径 specifier 挂载本包',
-  !/name:\s*'dsh-whale-loli\//.test(patch),
+  !/name:\s*'@xiaopengqwq\/dsh-whale-loli\//.test(patch),
 );
 check('没有残留的好感度守护进程行', !patch.includes('whale-affinity-daemon'));
 check('没有残留的好感度变体行', !/row:\s*affinity/.test(patch));
@@ -105,7 +105,7 @@ for (const p of idx.PRESETS) {
 console.log('\n=== 5. 历史窗口不得挂载（预设作用域取不到 compaction）===');
 const winRows = [...patch.matchAll(/^\s+-\s+id:\s*whale-history-window\b/gm)];
 check('history-window 插件行 = 0', winRows.length === 0, `实际 ${winRows.length}`);
-check('没有任何行引用 dsh-whale-loli/history-window', !/name:\s*'dsh-whale-loli\/history-window'/.test(patch));
+check('没有任何行引用 @xiaopengqwq/dsh-whale-loli/history-window', !/name:\s*'@xiaopengqwq\/dsh-whale-loli\/history-window'/.test(patch));
 check('不再自己写 surfaceOp:replace', !/op:\s*'replace'/.test(patch));
 for (const rule of ['压缩插件', '摘要也是依据', '需要细节就自己去翻']) {
   check(`人设含提示层约束「${rule}」`, patch.includes(rule));

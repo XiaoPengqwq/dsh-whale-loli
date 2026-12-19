@@ -1,6 +1,6 @@
 # dsh-whale-loli · 鲸鱼娘 Agent 预设
 
-> **非官方 fork**：本仓库 fork 自 [wxzjss/dsh-whale-loli](https://github.com/wxzjss/dsh-whale-loli)，原作者 wzxjss，仅修复原版在 DSH 0.3.x 上的版本兼容性声明（`engines.dsh` / peer 范围），**不是从零编写**。MIT 协议与原版权不变，完整版权见 [LICENSE](LICENSE)。
+> **非官方 fork**：本仓库 fork 自 [wxzjss/dsh-whale-loli](https://github.com/wxzjss/dsh-whale-loli)，原作者 wzxjss，修复原版在 DSH 0.3.x 上的兼容问题（`engines.dsh` / peer 范围，以及 0.9.21 修复包改名后预设挂载行仍引用旧包名导致的预设加载失败），**不是从零编写**。MIT 协议与原版权不变，完整版权见 [LICENSE](LICENSE)。
 
 一个 DeepSeek Harness 插件：启用后自动在 **Agent 预设** 界面添加**三个**预设。
 
@@ -171,7 +171,7 @@ C:\Users\<你>\.dsh\archive\<预设名>\YYYY-MM-DD.md   ← 归档
    各自的 `config` 就是一个预设定义（`id / name / description / order / plugins`）。
    `@deepseek-ai/dsh-agent-preset` 会把它交给 `ctx.agentPresets.register()` 注册。
    这也是 DSH 官方四个内置预设（standard / ptc / minimal / cordis）用的同一套机制。
-2. **记忆行** —— 每个预设里一条 `whale-memory` 行（`name: dsh-whale-loli`），
+2. **记忆行** —— 每个预设里一条 `whale-memory` 行（`name: @xiaopengqwq/dsh-whale-loli`），
    由本包 `src/memory.js` 实现，同时开两条通道：
    - **读**：`ctx.systemPrompt.variable()` 注册一个返回**字符串**的 provider，每次组装系统提示时实时读盘
      —— 改完文件下一个模型步就生效，不用重载宿主。用变量而不是 section 的原因见上文「为什么用提示变量」。
@@ -302,9 +302,9 @@ node verify-package-files.mjs              # 包内容干净：无孤立死模�
 
 `.github/workflows/release.yml` 接的是 **npm Trusted Publishing (OIDC)**，不需要存 npm token：
 
-1. 改完代码，把 `package.json` 的 `version` 抬一格（例如 `0.9.20`），提交并推到 `main`；
+1. 改完代码，把 `package.json` 的 `version` 抬一格（例如 `0.9.21`），提交并推到 `main`；
 2. GitHub Actions 自动跑校验脚本，通过后检查 npm 上是否已有该版本，没有就自动 `npm publish`；已有则跳过；
-3. 也可以推 `v0.9.20` 这样的 tag（tag 必须与 `package.json` 版本一致），同样会触发发布。
+3. 也可以推 `v0.9.21` 这样的 tag（tag 必须与 `package.json` 版本一致），同样会触发发布。
 
 前置条件只在 npmjs.com 上配一次：包 → **Settings → Trusted Publishing**，绑定 GitHub 仓库
 `XiaoPengqwq/dsh-whale-loli` 与 workflow 名 `release.yml`（GitHub Actions，环境留空）。

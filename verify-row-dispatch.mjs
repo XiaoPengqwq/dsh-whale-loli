@@ -1,11 +1,12 @@
-// 校验 patch 里每一条 `dsh-whale-loli` 挂载行都被分派到**正确的模块**。
+// 校验 patch 里每一条 `@xiaopengqwq/dsh-whale-loli` 挂载行都被分派到**正确的模块**。
 //
 // 事故（0.9.10 及以前，线上真实发生）：
-//   所有挂载行都用裸包名 `name: 'dsh-whale-loli'`（宿主 client-modules 的
-//   `locatePkgJson` 只认裸名），而 `applyEntry` 只判断了 `config.daemon`，
+//   所有挂载行都用裸包名 `name: 'dsh-whale-loli'`，而 `applyEntry` 只判断了 `config.daemon`，
 //   于是那些不该进记忆模块的行全落进 `applyMemory()`，`config.file` 缺失就
 //   退回默认的 `whale-loli.md` —— 变量被注入**记忆文件正文**，工具也串台。
 //   这个脚本是那条教训的守门人：逐行跑**真的** `applyEntry`，看它到底注册了什么。
+//   （0.9.21 起包名改为 `@xiaopengqwq/dsh-whale-loli`，patch 里的挂载行名也
+//   必须跟着改，否则旧裸包名在 profile 里解析不到，三个预设全部加载失败。）
 //
 // 0.9.16 起好感度整套删除，patch 里只剩记忆行（`row: memory`）一种；
 // 断言改为：记忆行 3 条、每条都注册自己那一个变量与工具、且一条不多。
@@ -56,7 +57,7 @@ const doc = yaml.load(readFileSync(patchFile, 'utf8'), { schema: yaml.DEFAULT_SC
 // 只收顶层 insert 会一条都看不到（0.9.10 之后真踩过这个漏检）。
 const collect = (list, out = []) => {
   for (const row of Array.isArray(list) ? list : []) {
-    if (row?.name === 'dsh-whale-loli') out.push(row);
+    if (row?.name === '@xiaopengqwq/dsh-whale-loli') out.push(row);
     if (Array.isArray(row?.config?.plugins)) collect(row.config.plugins, out);
     if (Array.isArray(row?.config)) collect(row.config, out);
   }
@@ -128,7 +129,7 @@ check(
   memoryRows.length === ours.length,
   `未被标记的：${ours.filter((r) => r.config?.row === undefined).map((r) => r.id).join(', ') || '无'}`,
 );
-check('全部用裸包名', ours.every((r) => r.name === 'dsh-whale-loli'));
+check('全部用当前包名 @xiaopengqwq/dsh-whale-loli', ours.every((r) => r.name === '@xiaopengqwq/dsh-whale-loli'));
 
 // ══════════════════════════════════════════════════════════════════════════
 console.log('\n[2] 逐行跑真的 applyEntry，看它注册了什么');

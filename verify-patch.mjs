@@ -124,7 +124,7 @@ for (const want of EXPECTED) {
   if (!mem) {
     fail('缺少 whale-memory 行');
   } else {
-    if (mem.name !== 'dsh-whale-loli') fail('记忆行 name 应为 dsh-whale-loli');
+    if (mem.name !== '@xiaopengqwq/dsh-whale-loli') fail('记忆行 name 应为 @xiaopengqwq/dsh-whale-loli');
     if (mem.config.file !== want.memoryFile) fail(`记忆文件应为 ${want.memoryFile}，实为 ${mem.config.file}`);
     if (mem.config.variableName !== want.variable) fail(`变量名应为 ${want.variable}，实为 ${mem.config.variableName}`);
     if (seenFiles.has(mem.config.file)) fail(`记忆文件 ${mem.config.file} 被两个预设共用！`);

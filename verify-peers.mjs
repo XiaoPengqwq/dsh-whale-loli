@@ -81,7 +81,9 @@ for (const [name, range] of Object.entries(pkg.peerDependencies)) {
   const trap = semver.satisfies('0.1.0-rc.6', '>=0.0.0-0 <0.2.0-0');
   console.log(`  sanity: 0.1.0-rc.6 satisfies ">=0.0.0-0 <0.2.0-0" = ${trap} (必须是 false，否则测试没意义)`);
   for (const v of OBSERVED[name] ?? []) {
-    const ok = semver.satisfies(v, range);
+    // 与宿主 evaluatePluginCompatibility 的判定口径一致：0.3.x 兼容性由 engines.dsh
+    // 判定（includePrerelease:true）；peer 范围同样带预发布比较器，按预发布口径检查。
+    const ok = semver.satisfies(v, range, { includePrerelease: true });
     console.log(`    ${ok ? '✓' : '✗'} ${v}`);
     if (!ok) bad++;
   }
@@ -99,7 +101,7 @@ for (const name of Object.keys(pkg.peerDependencies)) {
     console.log(`  ${name}: 取不到版本列表，跳过`);
     continue;
   }
-  const missed = versions.filter((v) => !semver.satisfies(v, pkg.peerDependencies[name]));
+  const missed = versions.filter((v) => !semver.satisfies(v, pkg.peerDependencies[name], { includePrerelease: true }));
   console.log(`  ${name}: ${versions.length} 个已发布版本，未覆盖 ${missed.length} 个`);
   if (missed.length) console.log(`    未覆盖: ${missed.join(', ')}`);
 }

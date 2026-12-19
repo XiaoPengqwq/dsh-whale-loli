@@ -1,17 +1,17 @@
-# dsh-whale-loli bundle patch — 鲸鱼娘 Agent 预设（四个）
+# dsh-whale-loli bundle patch — 鲸鱼娘 Agent 预设（三个）
 #
 # 本 bundle 往宿主组合里插两样东西：
 #
-#   1) 四条 `@deepseek-ai/dsh-agent-preset` 声明 —— 每条的 config 就是一个预设本体
+#   1) 三条 `@deepseek-ai/dsh-agent-preset` 声明 —— 每条的 config 就是一个预设本体
 #      （id / name / description / order / plugins），被 `agentPresets.register()`
 #      注册后即出现在 Agent 预设界面。
-#   2) 四条 `dsh-whale-loli` 记忆行 —— 各挂载本包 src/memory.js 里的 whale-memory，
+#   2) 三条 `@xiaopengqwq/dsh-whale-loli` 记忆行 —— 各挂载本包 src/memory.js 里的 whale-memory，
 #      把该预设自己的记忆文件注册成提示变量、并注册对应的写入工具，
-#      实现四套互不相通的跨会话记忆。
+#      实现三套互不相通的跨会话记忆。
 #   好感度（whale-affinity）与设置页面板已于 0.9.16 整体移除，见 src/index.js 末尾说明。
 #
-# 记忆隔离要点：四条记忆行的 config.file / config.variableName / config.toolName
-# 都不一样，且分属不同预设 scope，所以四个记忆文件不会被读串或写串。
+# 记忆隔离要点：三条记忆行的 config.file / config.variableName / config.toolName
+# 都不一样，且分属不同预设 scope，所以三个记忆文件不会被读串或写串。
 - insert:
 
     # ── 预设一：鲸鱼娘Agent预设（原版）────────────────────────────────────
@@ -113,7 +113,7 @@
           # persona 是 complete:true，宿主会把独立 section 丢掉（见 src/memory.js 顶部注释），
           # 所以记忆必须走 variable 通道；variableName 也要每预设不同，否则同 scope 注册冲突。
           - id: whale-memory
-            name: 'dsh-whale-loli'
+            name: '@xiaopengqwq/dsh-whale-loli'
             config:
               row: memory
               file: whale-loli.md
@@ -342,7 +342,7 @@
           # persona 是 complete:true，宿主会把独立 section 丢掉（见 src/memory.js 顶部注释），
           # 所以记忆必须走 variable 通道；variableName 也要每预设不同，否则同 scope 注册冲突。
           - id: whale-memory
-            name: 'dsh-whale-loli'
+            name: '@xiaopengqwq/dsh-whale-loli'
             config:
               row: memory
               file: whale-loli-v2-live.md
@@ -514,7 +514,7 @@
           # persona 是 complete:true，宿主会把独立 section 丢掉（见 src/memory.js 顶部注释），
           # 所以记忆必须走 variable 通道；variableName 也要每预设不同，否则同 scope 注册冲突。
           - id: whale-memory
-            name: 'dsh-whale-loli'
+            name: '@xiaopengqwq/dsh-whale-loli'
             config:
               row: memory
               file: whale-loli-v3-naughty.md
